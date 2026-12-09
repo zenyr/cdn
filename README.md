@@ -48,6 +48,26 @@ The probe ships in classic IIFE and ESM formats because embed hosts may apply di
 Load `fonts.css` before the component stylesheet. Sans KR is the default UI font. The monospace stack uses IBM Plex Mono where glyphs exist and falls back to IBM Plex Sans KR for Korean.
 
 
+## URL query state
+
+The report runtime bundles [nuqs](https://nuqs.dev/) 2.10.3 and exposes its
+client API as `window.Zenyr.report.Nuqs`. Components registered with
+`mountDocument` are already inside the plain React adapter. When rendering
+directly with `runtime.createRoot`, wrap your app in `runtime.Nuqs.NuqsAdapter`.
+
+```js
+const { html, Nuqs, mountDocument } = window.Zenyr.report;
+const { useQueryState, parseAsInteger } = Nuqs;
+
+function PageControl() {
+  const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
+  return html`<button onClick=${() => setPage(page + 1)}>Page ${page}</button>`;
+}
+
+// Include <PageControl /> in the MDX source.
+mountDocument({ root: "#root", source: "#source", components: { PageControl } });
+```
+
 ## Mixed reports and static diagrams
 
 Fenced code blocks are highlighted once during document mounting using lowlight and

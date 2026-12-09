@@ -1,6 +1,8 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import htm from "htm";
+import * as nuqs from "nuqs";
+import { NuqsAdapter } from "nuqs/adapters/react";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
@@ -418,13 +420,17 @@ const mountDocument = ({
   const tree = parser.parse(sourceElement.textContent ?? "") as MdxNode;
   createRoot(rootElement).render(
     React.createElement(
-      MantineProvider,
-      { defaultColorScheme: "auto" },
-      React.createElement(ReportDocument, {
-        content: renderNode(tree, { ...defaultComponents, ...components }),
-        appendLicenseFooter: !containsComponent(tree, "OssLicenseFooter"),
-        licenses: mergeLicenses(documentLicenses, hasDiagramDesignFigure(tree)),
-      }),
+      NuqsAdapter,
+      null,
+      React.createElement(
+        MantineProvider,
+        { defaultColorScheme: "auto" },
+        React.createElement(ReportDocument, {
+          content: renderNode(tree, { ...defaultComponents, ...components }),
+          appendLicenseFooter: !containsComponent(tree, "OssLicenseFooter"),
+          licenses: mergeLicenses(documentLicenses, hasDiagramDesignFigure(tree)),
+        }),
+      ),
     ),
   );
 };
@@ -436,6 +442,7 @@ const runtime = {
   mountDocument,
   nodeText,
   defaultComponents,
+  Nuqs: { ...nuqs, NuqsAdapter },
   Mantine: {
     ActionIcon,
     Anchor,

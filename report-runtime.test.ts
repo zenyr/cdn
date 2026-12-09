@@ -8,6 +8,45 @@ import {
 
 const read = (path: string) => Bun.file(`${import.meta.dir}/${path}`).text();
 
+test("registered report components synchronize query state with browser history", async () => {
+  await withBrowserPage(new URL("about:blank"), async page => {
+    await page.route("https://report.test/report-runtime.esm.js", route =>
+      route.fulfill({
+        path: `${import.meta.dir}/dist/report-runtime.esm.js`,
+        contentType: "text/javascript",
+      }),
+    );
+    await page.route("https://report.test/report?*", route =>
+      route.fulfill({
+        contentType: "text/html",
+        body: `
+          <div id="root"></div>
+          <script type="text/mdx" id="source"><PageControl /></script>
+          <script type="module">
+            import "/report-runtime.esm.js";
+            const { html, Nuqs, mountDocument } = window.Zenyr.report;
+            function PageControl() {
+              const [page, setPage] = Nuqs.useQueryState(
+                "page",
+                Nuqs.parseAsInteger.withDefault(1).withOptions({ history: "push" })
+              );
+              return html\`<button onClick=\${() => setPage(page + 1)}>Page \${page}</button>\`;
+            }
+            mountDocument({ root: "#root", source: "#source", components: { PageControl } });
+          </script>`,
+      }),
+    );
+
+    await page.goto("https://report.test/report?page=2&keep=1");
+    await page.getByRole("button", { name: "Page 2" }).click();
+    await page.waitForURL("https://report.test/report?page=3&keep=1");
+    await page.getByRole("button", { name: "Page 3" }).waitFor();
+
+    await page.goBack();
+    await page.getByRole("button", { name: "Page 2" }).waitFor();
+  });
+});
+
 test("GFM table cells preserve alignment and identify column headers", async () => {
   expect(tableCellProps("center", true)).toEqual({
     style: { textAlign: "center" },
