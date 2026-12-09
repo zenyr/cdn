@@ -8,6 +8,52 @@ import {
 
 const read = (path: string) => Bun.file(`${import.meta.dir}/${path}`).text();
 
+test("registered report components synchronize query state alongside mdxcn blocks", async () => {
+  await withBrowserPage(new URL("about:blank"), async page => {
+    await page.route(/^https:\/\/report\.test\/report-[\w.-]+\.js$/, route =>
+      route.fulfill({
+        path: `${import.meta.dir}/dist${new URL(route.request().url()).pathname}`,
+        contentType: "text/javascript",
+      }),
+    );
+    await page.route("https://report.test/report?*", route =>
+      route.fulfill({
+        contentType: "text/html",
+        body: `
+          <div id="root"></div>
+          <script type="text/mdx" id="source"><PageControl />
+
+<Quote by="Editor">
+
+A rendered quotation.
+
+</Quote></script>
+          <script type="module">
+            import "/report-runtime.esm.js";
+            const { html, Nuqs, mountDocument } = window.Zenyr.report;
+            function PageControl() {
+              const [page, setPage] = Nuqs.useQueryState(
+                "page",
+                Nuqs.parseAsInteger.withDefault(1).withOptions({ history: "push" })
+              );
+              return html\`<button onClick=\${() => setPage(page + 1)}>Page \${page}</button>\`;
+            }
+            mountDocument({ root: "#root", source: "#source", components: { PageControl } });
+          </script>`,
+      }),
+    );
+
+    await page.goto("https://report.test/report?page=2&keep=1");
+    await page.locator(".report-mdxcn-Quote blockquote").waitFor();
+    await page.getByRole("button", { name: "Page 2" }).click();
+    await page.waitForURL("https://report.test/report?page=3&keep=1");
+    await page.getByRole("button", { name: "Page 3" }).waitFor();
+
+    await page.goBack();
+    await page.getByRole("button", { name: "Page 2" }).waitFor();
+  });
+});
+
 test("GFM table cells preserve alignment and identify column headers", async () => {
   expect(tableCellProps("center", true)).toEqual({
     style: { textAlign: "center" },

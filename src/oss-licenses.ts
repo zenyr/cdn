@@ -57,6 +57,12 @@ export const ossLicenses: readonly OssLicense[] = [
     "projectUrl": "https://mantine.dev"
   },
   {
+    "name": "@standard-schema/spec",
+    "version": "1.1.0",
+    "license": "MIT",
+    "projectUrl": "https://standardschema.dev"
+  },
+  {
     "name": "@types/debug",
     "version": "4.1.13",
     "license": "MIT",
@@ -613,6 +619,12 @@ export const ossLicenses: readonly OssLicense[] = [
     "version": "2.1.3",
     "license": "MIT",
     "projectUrl": "https://github.com/vercel/ms"
+  },
+  {
+    "name": "nuqs",
+    "version": "2.10.3",
+    "license": "MIT",
+    "projectUrl": "https://nuqs.dev"
   },
   {
     "name": "parse-entities",
