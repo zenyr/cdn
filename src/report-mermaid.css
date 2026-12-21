@@ -15,6 +15,10 @@
   overflow-x: auto;
   width: 100%;
 }
+.report-mermaid-canvas > svg {
+  display: block;
+  margin-inline: auto;
+}
 .report-mermaid-figure summary {
   cursor: pointer;
   color: var(--mantine-color-dimmed);

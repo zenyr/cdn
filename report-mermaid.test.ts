@@ -5,6 +5,14 @@ test("Mermaid renders Korean diagrams, preserves failures and follows themes", a
   await withBrowserPage(new URL("./examples/mermaid-test.html", import.meta.url), async page => {
     await page.locator("[data-mermaid-error]").waitFor();
     expect(await page.locator(".report-mermaid-canvas svg").count()).toBe(2);
+    const offsets = await page.locator(".report-mermaid-canvas > svg").evaluateAll(svgs => svgs.map(svg => {
+      const canvas = svg.parentElement!.getBoundingClientRect(), box = svg.getBoundingClientRect();
+      return { left: box.left - canvas.left, right: canvas.right - box.right };
+    }));
+    for (const { left, right } of offsets) {
+      expect(left).toBeGreaterThan(0);
+      expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
+    }
     expect(await page.locator(".report-mermaid-canvas").first().textContent()).toContain("브라우저");
     expect(await page.locator(".report-mermaid-canvas").nth(1).textContent()).toContain("사용자");
     expect(await page.locator("[data-mermaid-error] details[open]").textContent()).toContain("not-a-diagram");
